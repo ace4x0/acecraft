@@ -1,0 +1,12 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.151' }
+version = 'mc26.4.1-3.0.10-ace1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+repositories { mavenCentral() }
+sourceSets.main { java.srcDirs = ['java']; resources.srcDirs = ['resources'] }
+neoForge {
+  version = project.neo_version
+  accessTransformers.from('resources/META-INF/accesstransformer.cfg')
+  mods { appleskin { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar { from('LICENSE'); manifest { attributes('Implementation-Version': '3.0.10-ace1+mc26.4.1') } }

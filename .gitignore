@@ -1,0 +1,9 @@
+# This repo is PUBLIC. Everything is ignored unless listed here.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/pack/
+!/patches/
+!/installer/
+!/licenses/

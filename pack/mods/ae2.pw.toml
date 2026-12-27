@@ -1,0 +1,13 @@
+name = "Applied Energistics 2"
+filename = "appliedenergistics2-26.4.1-alpha.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/XxWD5pD3/versions/4pgZQmq7/appliedenergistics2-26.4.1-alpha.jar"
+hash-format = "sha512"
+hash = "c0ecbfed53d80fdd83154e3d7e7f2410662f13a50737a983a86be3f6f48b70e5d65aae0c1dedea135a8f7eb1d61764bcfd6a8aa47952d3d7a74ac423e1897e9d"
+
+[update]
+[update.modrinth]
+mod-id = "XxWD5pD3"
+version = "4pgZQmq7"

@@ -1,0 +1,13 @@
+name = "Chunky"
+filename = "Chunky-NeoForge-1.5.123.jar"
+side = "server"
+
+[download]
+url = "https://cdn.modrinth.com/data/fALzjamp/versions/3RAgpnFf/Chunky-NeoForge-1.5.123.jar"
+hash-format = "sha512"
+hash = "112a8fdc517f171fdbaa878360306081dea0241d0c04e91f18f4bd96460acc1c6ddd055ed1dbfa3016fb53ed93f999dd3b6e7eef6d4635a7d9790a14eac3d519"
+
+[update]
+[update.modrinth]
+mod-id = "fALzjamp"
+version = "3RAgpnFf"

@@ -1,0 +1,13 @@
+name = "Mouse Tweaks"
+filename = "MouseTweaks-neoforge-mc26.4-2.32.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/aC3cM3Vq/versions/s17Qw4xN/MouseTweaks-neoforge-mc26.4-2.32.jar"
+hash-format = "sha512"
+hash = "a25476433a14496039ca62ff1149c6b242267f40a0ee5cd4f9e4e6db312a3548f338d1e645854319e37b5c4880c074b7a690988bf819fbf348e8c7ad7f541e4c"
+
+[update]
+[update.modrinth]
+mod-id = "aC3cM3Vq"
+version = "s17Qw4xN"

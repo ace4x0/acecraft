@@ -1,0 +1,13 @@
+name = "Sildur's Vibrant Shaders"
+filename = "Sildur's Vibrant Shaders v2.03 Extreme-VL.zip"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/z8EjLYqN/versions/XjCc6uJn/Sildur%27s%20Vibrant%20Shaders%20v2.03%20Extreme-VL.zip"
+hash-format = "sha512"
+hash = "76283db49b6779195519584b1fb51001bae13f0fd2971ac546e4812eee9f52a4099e52a77c509f3cba004840f0ea20c5160dbb3610c998edf7d54bc989ec0727"
+
+[update]
+[update.modrinth]
+mod-id = "z8EjLYqN"
+version = "XjCc6uJn"

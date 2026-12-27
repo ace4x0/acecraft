@@ -1,0 +1,13 @@
+name = "Simple Backups"
+filename = "SimpleBackups-26.4.0.jar"
+side = "server"
+
+[download]
+url = "https://cdn.modrinth.com/data/fzSKSXVK/versions/YticotAZ/SimpleBackups-26.4.0.jar"
+hash-format = "sha512"
+hash = "348d26a1ebac3f47fca3fe9d1cfef4110acf5b48dfc37c958b6267e71da6c1b4b94e3dc57b4c119c12ef345f449e5725b6b7d73df68e7e5ca9e8502576235f23"
+
+[update]
+[update.modrinth]
+mod-id = "fzSKSXVK"
+version = "YticotAZ"

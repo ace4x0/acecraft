@@ -1,0 +1,13 @@
+name = "Moog's Structure Lib (moogs_structures)"
+filename = "MoogsStructureLib-neoforge-26.4-4.1.2.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/1oUDhxuy/versions/cWmjQqno/MoogsStructureLib-neoforge-26.4-4.1.2.jar"
+hash-format = "sha512"
+hash = "1c0069c426ba4d39459521fc54891bcaf9ca55afd9476fd884c6470e1d4c8620586a14f4b03c7a5d9b88cec7ba32922433d91de5873bf6b245fe176ed6082cb0"
+
+[update]
+[update.modrinth]
+mod-id = "1oUDhxuy"
+version = "cWmjQqno"

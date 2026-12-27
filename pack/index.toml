@@ -1,0 +1,208 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/DistantHorizons.toml"
+hash = "05c5f10131b5c4b39015b1637b4216e8862a61c27f5897be244d99efbf4cf48c"
+preserve = true
+
+[[files]]
+file = "config/iris.properties"
+hash = "f7309302b01c01a30e742f0fc8bbe75d089522280976f63b02493b92c852c074"
+preserve = true
+
+[[files]]
+file = "config/neoforge-client.toml"
+hash = "fe4bf03bed815e8b802ca7de8bf845ab536f9a2f9895f2446c3f598c24ea9bb4"
+preserve = true
+
+[[files]]
+file = "config/simplebackups/common.toml"
+hash = "872dc9b5b30fc354db3f72715444186282bbe994d2a4041fafb364a816abdf7b"
+preserve = true
+
+[[files]]
+file = "mods/ae2.pw.toml"
+hash = "3ad94776864ad71040b135be24cc05e2ddb357c77be8c7ec92fc47dbf99383c4"
+metafile = true
+
+[[files]]
+file = "mods/ae2wtlib-26.4.1-beta-serverfix.jar"
+hash = "70619cca21d8ce75449792cd92b234cb0a07e137fc41774d978af31e7b37b9be"
+
+[[files]]
+file = "mods/appleskin-neoforge-mc26.4.1-3.0.10-ace1.jar"
+hash = "17624b8c50d88c218c78924b14111b8dd7f806b048f89f7cbde16c22b635f0a1"
+
+[[files]]
+file = "mods/balm.pw.toml"
+hash = "72f97713af7726f5c19541fa5ea9f5b6e2025c0fff3f3ded0bf14f543465189b"
+metafile = true
+
+[[files]]
+file = "mods/cc-tweaked.pw.toml"
+hash = "25e31069d84bb2a507307c69e29c2f6e9301d866a176795546b2883ebedfaef2"
+metafile = true
+
+[[files]]
+file = "mods/chunky.pw.toml"
+hash = "7dba94f810d89d2e5a0bf1740302b6c3bbc989184b545f3fe9b6b8fdffb94103"
+metafile = true
+
+[[files]]
+file = "mods/corpse.pw.toml"
+hash = "1819257f8bd7f6d2825044ab25dc536e162f16926d6b1dfe0bd264fbe60cdb17"
+metafile = true
+
+[[files]]
+file = "mods/distanthorizons.pw.toml"
+hash = "eeb2c26afcbaa315490d0532974fde6b0f33732d12d05c3d75d7e63971bc281f"
+metafile = true
+
+[[files]]
+file = "mods/entityculling.pw.toml"
+hash = "b3d4a8865689773cac148ccb4ad093c15de77f7fbf4993b7a7db4e5ceb847097"
+metafile = true
+
+[[files]]
+file = "mods/fallingtree.pw.toml"
+hash = "e2cb673e767b619722061f3ac17f8b3b24bc60f44425992fe27121d6d5ed9846"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core.pw.toml"
+hash = "ecd9e70faca5584f8cb488905c333f9eeef03193674f03692a7bb32f1283fcdc"
+metafile = true
+
+[[files]]
+file = "mods/guideme.pw.toml"
+hash = "5e8b6fc8f539af0503534c83fdddb8389ca262178b957e7d28fa324850ecf4c8"
+metafile = true
+
+[[files]]
+file = "mods/immediatelyfast.pw.toml"
+hash = "b15018c1cb3eec463d1dad9b3b205f73ecb08f3acc6eae64abe22b257e288957"
+metafile = true
+
+[[files]]
+file = "mods/inventory-profiles-next.pw.toml"
+hash = "53b6eaab161c8ce9313720a7dd96fd8ff0c69ec2ec75cbd571d33eecf9538861"
+metafile = true
+
+[[files]]
+file = "mods/iris.pw.toml"
+hash = "b33f52361b03d4fa4174844c11dae732f237bdf09f599e8c2e57706ddf333aac"
+metafile = true
+
+[[files]]
+file = "mods/jade.pw.toml"
+hash = "4dcea380e9d8ed538077a639156633d4e307ce606aa27166e44ff8b9f4a75d68"
+metafile = true
+
+[[files]]
+file = "mods/jei.pw.toml"
+hash = "31ed61301423b6ba0ec7c39df43a4d5f19fe24091e2cb98fafb8fae35d9807fb"
+metafile = true
+
+[[files]]
+file = "mods/journeymap.pw.toml"
+hash = "1daac61b3afe64e759161e123766dfef466063aab183b639250d9cff10805d88"
+metafile = true
+
+[[files]]
+file = "mods/libipn.pw.toml"
+hash = "42da3048e562c62ea3e326cf3b29c924ad6807dfbb19f86c1b93723254059390"
+metafile = true
+
+[[files]]
+file = "mods/lithium.pw.toml"
+hash = "6706015dd806ee8170e0aae5a40a081010aa26b961b47e4269e7a307950ee572"
+metafile = true
+
+[[files]]
+file = "mods/lithostitched.pw.toml"
+hash = "959a721d47877fdf3d19b09f98031830c6d19dc156786b43a3fe9773927e89bd"
+metafile = true
+
+[[files]]
+file = "mods/mekanism-generators.pw.toml"
+hash = "0a426b79aa167326b579de3d0b868659c21dea95f999823d59384c61350d28f6"
+metafile = true
+
+[[files]]
+file = "mods/mekanism.pw.toml"
+hash = "d759e3fd9efd4055e95d5a8e867d3ea544900733c7da7ae6f495ede53f7afbb6"
+metafile = true
+
+[[files]]
+file = "mods/mezzconfig.pw.toml"
+hash = "4291b4253097d11bcfd27437b8c1f5f4d5f66e5d0d6a1e925eabda00b6eb822d"
+metafile = true
+
+[[files]]
+file = "mods/moogs-structure-lib.pw.toml"
+hash = "0707634151a8c9b880b7efa0863b1e1a962789f72367406233504d399d71adae"
+metafile = true
+
+[[files]]
+file = "mods/moogs-voyager-structures.pw.toml"
+hash = "5a25dcfd9397f40ce4daab3d15e328f20d915f58c18b7c5a5303257672315306"
+metafile = true
+
+[[files]]
+file = "mods/mouse-tweaks.pw.toml"
+hash = "ead07c064a1f943acfc16a93e9e1d1920716bbb4a7866e259a50cdaa5206d14d"
+metafile = true
+
+[[files]]
+file = "mods/simple-backups.pw.toml"
+hash = "237deb792a4dfaf5e079c1185a7768e43d9545f95cacbed484c4d49c1d61e49d"
+metafile = true
+
+[[files]]
+file = "mods/sodium.pw.toml"
+hash = "0703ef2a028e6c651fb300490daa144ec29b740f25752ac7a58f6ee0813a7582"
+metafile = true
+
+[[files]]
+file = "mods/sophisticated-backpacks.pw.toml"
+hash = "54c91183b87d3b1970b00633ccd049e873e33b0a3f53ce88fcda6479d80f703f"
+metafile = true
+
+[[files]]
+file = "mods/sophisticated-core.pw.toml"
+hash = "84f67327b1a0492acf8924424c4c62ab798faf3b64041057b760cd30a6fb313f"
+metafile = true
+
+[[files]]
+file = "mods/spark.pw.toml"
+hash = "94223eda394bda4fce8ce1b0db9997a96e07fa2988b0e8610f6ff1a53114d604"
+metafile = true
+
+[[files]]
+file = "mods/terralith.pw.toml"
+hash = "8b47d1c28355d67d48d2bfc3b38041f441aecfdc5fc09c2cb0090e96f35109b7"
+metafile = true
+
+[[files]]
+file = "mods/toms_storage-26.4-2.13.0-neo2641fix.jar"
+hash = "7f99ee20fc16c4a721da46a263c4be4d7efde6c71b26a43cd775cd6f70ebc53d"
+
+[[files]]
+file = "mods/waystones.pw.toml"
+hash = "642f4439b2010ef2841627129518be63f3ce68c53f751262296a1623fff7f05e"
+metafile = true
+
+[[files]]
+file = "shaderpacks/ComplementaryUnbound.zip.txt"
+hash = "612a7480f03adb42391cf75cf223c93273da89777f65852332f349446bf5d6aa"
+preserve = true
+
+[[files]]
+file = "shaderpacks/complementary-unbound.pw.toml"
+hash = "85da9a91a1f37f276b546fbb9c0b8607409905a9261222c55ae652760d845408"
+metafile = true
+
+[[files]]
+file = "shaderpacks/sildurs-vibrant-shaders.pw.toml"
+hash = "8013e96c2eacae61d9c264bf2cfe0770901dd082f805bc6a0d48c2063c1f93ab"
+metafile = true

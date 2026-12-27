@@ -1,0 +1,13 @@
+name = "ImmediatelyFast"
+filename = "ImmediatelyFast-NeoForge-1.18.1+26.4.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/5ZwdcRci/versions/DB76inz7/ImmediatelyFast-NeoForge-1.18.1%2B26.4.1.jar"
+hash-format = "sha512"
+hash = "c9a2fe821b81b24941c7a6234bfbe81a5bf8b3ee38e20e2e02cad725b6165bf88a284622c3e80d79bff90a464199c8a3b2ebd14035b8f3d2ee32f8212772aab3"
+
+[update]
+[update.modrinth]
+mod-id = "5ZwdcRci"
+version = "DB76inz7"

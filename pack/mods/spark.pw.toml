@@ -1,0 +1,13 @@
+name = "spark"
+filename = "spark-1.10.203-neoforge.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/l6YH9Als/versions/1bRKZYj3/spark-1.10.203-neoforge.jar"
+hash-format = "sha512"
+hash = "cede2b4c63b1e9c67926709642a155ecb3637782ab2b12fdcf8f60c049986af8f8d6d30ad0726d307e19e108691fb804078c9afee8a47bafa532757efb818622"
+
+[update]
+[update.modrinth]
+mod-id = "l6YH9Als"
+version = "1bRKZYj3"

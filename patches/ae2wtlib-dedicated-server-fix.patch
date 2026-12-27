@@ -1,0 +1,14 @@
+diff --git a/src/main/java/de/mari_023/ae2wtlib/AE2wtlibForge.java b/src/main/java/de/mari_023/ae2wtlib/AE2wtlibForge.java
+index 1386734..641d01d 100644
+--- a/src/main/java/de/mari_023/ae2wtlib/AE2wtlibForge.java
++++ b/src/main/java/de/mari_023/ae2wtlib/AE2wtlibForge.java
+@@ -67,7 +67,8 @@ public class AE2wtlibForge {
+             registerS2C(registrar, UpdateRestockPacket.ID, UpdateRestockPacket.STREAM_CODEC);
+             registerS2C(registrar, RestockAmountPacket.ID, RestockAmountPacket.STREAM_CODEC);
+         });
+-        modEventBus.addListener(AE2wtlib::registerScreens);
++        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
++            modEventBus.addListener(AE2wtlib::registerScreens);
+         modEventBus.addListener((RegisterCapabilitiesEvent event) -> {
+             registerPowerStorageItem(event, AE2wtlibItems.UNIVERSAL_TERMINAL.asItem());
+             registerPowerStorageItem(event, AE2wtlibItems.PATTERN_ACCESS_TERMINAL.asItem());

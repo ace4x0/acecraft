@@ -1,0 +1,7 @@
+{
+  "components": [
+    { "important": true, "uid": "net.minecraft", "version": "26.4.1" },
+    { "uid": "net.neoforged", "version": "26.4.1.7-beta" }
+  ],
+  "formatVersion": 1
+}

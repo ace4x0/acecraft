@@ -1,6 +1,8 @@
 @echo off
 title Ace and Friends Minecraft setup
 set "AAFSETUP=%~f0"
+rem Lets Windows PowerShell find its own modules when this is started from PowerShell 7.
+set "PSModulePath="
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText($env:AAFSETUP); $i=$s.IndexOf('#'+'PSBEGIN'); & ([scriptblock]::Create($s.Substring($i)))"
 exit /b
 #PSBEGIN

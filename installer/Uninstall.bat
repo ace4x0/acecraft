@@ -3,6 +3,8 @@ title Uninstall Ace and Friends Minecraft
 set "AAFUNINST=%~f0"
 rem Reads itself first and runs from the Temp folder, so it can delete the folder it lives in.
 cd /d "%TEMP%"
+rem Lets Windows PowerShell find its own modules when this is started from PowerShell 7.
+set "PSModulePath="
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText($env:AAFUNINST); $i=$s.IndexOf('#'+'PSBEGIN'); & ([scriptblock]::Create($s.Substring($i)))" & exit
 #PSBEGIN
 $ErrorActionPreference = 'Stop'

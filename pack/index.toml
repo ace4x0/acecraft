@@ -44,11 +44,6 @@ hash = "25e31069d84bb2a507307c69e29c2f6e9301d866a176795546b2883ebedfaef2"
 metafile = true
 
 [[files]]
-file = "mods/chunky.pw.toml"
-hash = "7dba94f810d89d2e5a0bf1740302b6c3bbc989184b545f3fe9b6b8fdffb94103"
-metafile = true
-
-[[files]]
 file = "mods/corpse.pw.toml"
 hash = "1819257f8bd7f6d2825044ab25dc536e162f16926d6b1dfe0bd264fbe60cdb17"
 metafile = true

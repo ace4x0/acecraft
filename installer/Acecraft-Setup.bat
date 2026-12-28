@@ -1,5 +1,7 @@
 @echo off
 title Acecraft setup
+rem Ace fills this in on the copy sent to friends. Left empty, setup asks for the address.
+set "ACEADDRESS="
 set "ACESETUP=%~f0"
 rem Lets Windows PowerShell find its own modules when this is started from PowerShell 7.
 set "PSModulePath="
@@ -38,6 +40,7 @@ function New-Shortcut($path, $target, $arguments = '') {
 
 # The address is asked for, not stored here, because this file is public.
 function Read-Address {
+    if ($env:ACEADDRESS) { return $env:ACEADDRESS }
     Write-Host 'Paste the server address from Ace''s message, then press Enter.'
     while ($true) {
         $a = ([string](Read-Host 'Server address')).Trim(" `t`'`"``".ToCharArray())

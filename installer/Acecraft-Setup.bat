@@ -27,20 +27,44 @@ $menu     = Join-Path ([Environment]::GetFolderPath('Programs')) 'Acecraft'
 $desktop  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Acecraft.lnk'
 $regKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Acecraft'
 
-function New-Shortcut($path, $target) {
+function New-Shortcut($path, $target, $arguments = '') {
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
     $s.TargetPath = $target
+    $s.Arguments = $arguments
     $s.WorkingDirectory = $dir
     $s.IconLocation = "$exe,0"
     $s.Save()
 }
 
+# The address is asked for, not stored here, because this file is public.
+function Read-Address {
+    Write-Host 'Paste the server address from Ace''s message, then press Enter.'
+    while ($true) {
+        $a = ([string](Read-Host 'Server address')).Trim(" `t`'`"``".ToCharArray())
+        if ($a -eq '' -or $a -match '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:\d{1,5})?$') { return $a }
+        Write-Host 'That does not look like a server address. Try again, or just press Enter to skip.' -ForegroundColor Yellow
+    }
+}
+# "Acecraft" starts the game and joins the server. "Acecraft Launcher" opens the launcher for settings and accounts.
+function Add-PlayShortcuts($address) {
+    $play = '--launch Acecraft'
+    if ($address) { $play += " --server $address" }
+    New-Item -ItemType Directory -Force $menu | Out-Null
+    New-Shortcut $desktop $exe $play
+    New-Shortcut (Join-Path $menu 'Acecraft.lnk') $exe $play
+    New-Shortcut (Join-Path $menu 'Acecraft Launcher.lnk') $exe
+}
+
 if (Test-Path $exe) {
-    Write-Host 'Already installed. Opening it...'
-    Start-Process $exe -WorkingDirectory $dir
+    Write-Host 'Acecraft is already installed. This updates its desktop shortcut.'
+    Add-PlayShortcuts (Read-Address)
+    Write-Host 'Done. Double-click Acecraft on your desktop to play.' -ForegroundColor Green
+    Start-Sleep 6
     exit 0
 }
 
+Write-Host 'Welcome to Acecraft setup.'
+$address = Read-Address
 Write-Host 'Setting up Acecraft. This takes about a minute.'
 $tmp = Join-Path $env:TEMP ('acecraft-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -64,14 +88,15 @@ try {
     }
     foreach ($f in $files.Keys) { Invoke-WebRequest "$raw/$f" -OutFile $files[$f] -UseBasicParsing }
 
+    # Makes the Launch button join the server too, so the very first launch already does.
+    if ($address) { Add-Content "$inst\instance.cfg" "JoinServerOnLaunch=true`r`nJoinServerOnLaunchAddress=$address" -Encoding ASCII }
+
     Write-Host '  3 of 3  Making shortcuts...'
     # prismlauncher.exe is copied last, so a half-finished install is never taken for a finished one.
     New-Item -ItemType Directory -Force $dir | Out-Null
     Get-ChildItem $stage -Force | Where-Object Name -ne 'prismlauncher.exe' | Copy-Item -Destination $dir -Recurse -Force
     Copy-Item "$stage\prismlauncher.exe" $dir -Force
-    New-Item -ItemType Directory -Force $menu | Out-Null
-    New-Shortcut $desktop $exe
-    New-Shortcut (Join-Path $menu 'Acecraft.lnk') $exe
+    Add-PlayShortcuts $address
     New-Shortcut (Join-Path $menu 'Uninstall Acecraft.lnk') "$dir\Uninstall.bat"
     New-Item $regKey -Force | Out-Null
     Set-ItemProperty $regKey DisplayName 'Acecraft'
@@ -87,6 +112,7 @@ try {
 
 Write-Host ''
 Write-Host 'Done. Sign in with Microsoft, then press Launch. The first launch downloads the mods.' -ForegroundColor Green
+Write-Host 'After that, just double-click Acecraft on your desktop.' -ForegroundColor Green
 Start-Process $exe -WorkingDirectory $dir
 Start-Sleep 6
 exit 0

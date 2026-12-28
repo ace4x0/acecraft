@@ -1,5 +1,5 @@
 @echo off
-title Uninstall Ace's Minecraft Server
+title Uninstall Acecraft
 set "ACEUNINST=%~f0"
 rem Reads itself first and runs from the Temp folder, so it can delete the folder it lives in.
 cd /d "%TEMP%"
@@ -9,12 +9,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAl
 #PSBEGIN
 $ErrorActionPreference = 'Stop'
 trap { Write-Host "Could not finish: $($_.Exception.Message)" -ForegroundColor Yellow; Read-Host 'Press Enter to close'; exit 1 }
-$dir     = Join-Path $env:LOCALAPPDATA 'Aces Minecraft Server'
-$menu    = Join-Path ([Environment]::GetFolderPath('Programs')) 'Ace''s Minecraft Server'
-$desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ace''s Minecraft Server.lnk'
-$regKey  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AcesMinecraftServer'
+$dir     = Join-Path $env:LOCALAPPDATA 'Acecraft'
+$menu    = Join-Path ([Environment]::GetFolderPath('Programs')) 'Acecraft'
+$desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Acecraft.lnk'
+$regKey  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Acecraft'
 
-Write-Host 'This removes Ace''s Minecraft Server from this PC, including its settings,'
+Write-Host 'This removes Acecraft from this PC, including its settings,'
 Write-Host 'screenshots and any single-player worlds made in it. The server world is not affected.'
 if ((Read-Host 'Type YES to remove it') -ne 'YES') { exit 0 }
 while (Get-Process prismlauncher, java, javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir\*" }) {

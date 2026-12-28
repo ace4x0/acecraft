@@ -1,12 +1,12 @@
 @echo off
-title Ace's Minecraft Server setup
+title Acecraft setup
 set "ACESETUP=%~f0"
 rem Lets Windows PowerShell find its own modules when this is started from PowerShell 7.
 set "PSModulePath="
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText($env:ACESETUP); $i=$s.IndexOf('#'+'PSBEGIN'); & ([scriptblock]::Create($s.Substring($i)))"
 exit /b
 #PSBEGIN
-# Installs Prism Launcher (portable) with the Ace's Minecraft Server pack. Everything lives in one folder.
+# Installs Prism Launcher (portable) with the Acecraft pack. Everything lives in one folder.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 trap {
@@ -18,14 +18,14 @@ trap {
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$raw      = 'https://raw.githubusercontent.com/ace4x0/aces-minecraft-server/main/installer'
+$raw      = 'https://raw.githubusercontent.com/ace4x0/acecraft/main/installer'
 $prismUrl = 'https://github.com/PrismLauncher/PrismLauncher/releases/download/12.0.0/PrismLauncher-Windows-MSVC-Portable-12.0.0.zip'
 $prismSha = '459D5165552873AD2A1CB07525B88A230FE317902FBCD0C8DC4B67E5321296EB'
-$dir      = Join-Path $env:LOCALAPPDATA 'Aces Minecraft Server'
+$dir      = Join-Path $env:LOCALAPPDATA 'Acecraft'
 $exe      = Join-Path $dir 'prismlauncher.exe'
-$menu     = Join-Path ([Environment]::GetFolderPath('Programs')) 'Ace''s Minecraft Server'
-$desktop  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ace''s Minecraft Server.lnk'
-$regKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AcesMinecraftServer'
+$menu     = Join-Path ([Environment]::GetFolderPath('Programs')) 'Acecraft'
+$desktop  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Acecraft.lnk'
+$regKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Acecraft'
 
 function New-Shortcut($path, $target) {
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
@@ -41,8 +41,8 @@ if (Test-Path $exe) {
     exit 0
 }
 
-Write-Host 'Setting up Ace''s Minecraft Server. This takes about a minute.'
-$tmp = Join-Path $env:TEMP ('acesmc-' + [guid]::NewGuid())
+Write-Host 'Setting up Acecraft. This takes about a minute.'
+$tmp = Join-Path $env:TEMP ('acecraft-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
     Write-Host '  1 of 3  Downloading the launcher...'
@@ -53,7 +53,7 @@ try {
     Expand-Archive $zip $stage
 
     Write-Host '  2 of 3  Adding the mod pack...'
-    $inst = Join-Path $stage 'instances\AcesMinecraft'
+    $inst = Join-Path $stage 'instances\Acecraft'
     New-Item -ItemType Directory -Force "$inst\.minecraft" | Out-Null
     $files = @{
         'instance/prismlauncher.cfg' = "$stage\prismlauncher.cfg"
@@ -71,10 +71,10 @@ try {
     Copy-Item "$stage\prismlauncher.exe" $dir -Force
     New-Item -ItemType Directory -Force $menu | Out-Null
     New-Shortcut $desktop $exe
-    New-Shortcut (Join-Path $menu 'Ace''s Minecraft Server.lnk') $exe
-    New-Shortcut (Join-Path $menu 'Uninstall Ace''s Minecraft Server.lnk') "$dir\Uninstall.bat"
+    New-Shortcut (Join-Path $menu 'Acecraft.lnk') $exe
+    New-Shortcut (Join-Path $menu 'Uninstall Acecraft.lnk') "$dir\Uninstall.bat"
     New-Item $regKey -Force | Out-Null
-    Set-ItemProperty $regKey DisplayName 'Ace''s Minecraft Server'
+    Set-ItemProperty $regKey DisplayName 'Acecraft'
     Set-ItemProperty $regKey Publisher 'ace4x0'
     Set-ItemProperty $regKey DisplayIcon "$exe,0"
     Set-ItemProperty $regKey InstallLocation $dir

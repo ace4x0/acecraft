@@ -1,4 +1,9 @@
 package acecraft.client;
 
-@net.neoforged.fml.common.Mod("acecraft_client")
-public class AcecraftClient { }
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+
+@net.neoforged.fml.common.Mod(value = "acecraft_client", dist = Dist.CLIENT)
+public class AcecraftClient {
+    public AcecraftClient(IEventBus bus) { Snap.register(bus); }
+}

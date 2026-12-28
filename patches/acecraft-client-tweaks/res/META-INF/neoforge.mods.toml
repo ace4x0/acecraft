@@ -3,8 +3,8 @@ loaderVersion="*"
 license="MIT"
 [[mods]]
 modId="acecraft_client"
-version="1.0.0"
+version="1.1.0"
 displayName="Acecraft client settings"
-description="Sets a readable text size around the minimap, once."
+description="Readable text around the minimap (set once), and /snap: post a picture of your view on the server's web page."
 [[mixins]]
 config="acecraft_client.mixins.json"

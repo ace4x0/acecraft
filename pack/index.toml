@@ -21,6 +21,11 @@ hash = "ce6f7ffe636f1c071ad344e0f6e884262505af8028e4b31df23195e9558289e6"
 preserve = true
 
 [[files]]
+file = "mods/acecraft-client-tweaks.pw.toml"
+hash = "74550bd7b9705274d52cb2e4cbe9510eddb0f3d252bd27c88e25b86725374808"
+metafile = true
+
+[[files]]
 file = "mods/ae2.pw.toml"
 hash = "3ad94776864ad71040b135be24cc05e2ddb357c77be8c7ec92fc47dbf99383c4"
 metafile = true

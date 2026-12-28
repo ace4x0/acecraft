@@ -1,0 +1,10 @@
+modLoader="javafml"
+loaderVersion="*"
+license="MIT"
+[[mods]]
+modId="acecraft_client"
+version="1.0.0"
+displayName="Acecraft client settings"
+description="Sets a readable text size around the minimap, once."
+[[mixins]]
+config="acecraft_client.mixins.json"

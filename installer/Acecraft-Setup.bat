@@ -58,9 +58,37 @@ function Add-PlayShortcuts($address) {
     New-Shortcut (Join-Path $menu 'Acecraft Launcher.lnk') $exe
 }
 
+# Puts Acecraft first in the game's own server list, so people can rejoin after a disconnect without restarting the game.
+# (Joining from the shortcut only adds a hidden entry.) Other servers in the list stay. The file is uncompressed NBT.
+function Add-ServerToList($mcDir, $address) {
+    if (-not $address) { return }
+    $file = Join-Path $mcDir 'servers.dat'
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $str = { param($s) [string][char]($s.Length -shr 8) + [char]($s.Length -band 255) + $s }
+    $name = [char]8 + (& $str 'name') + (& $str 'Acecraft')
+    $ip = [char]8 + (& $str 'ip') + (& $str $address)
+    $head = [char]10 + (& $str '') + [char]9 + (& $str 'servers') + [char]10
+    $count = 0; $rest = [string][char]0
+    if (Test-Path $file) {
+        $old = $latin.GetString([IO.File]::ReadAllBytes($file))
+        if ($old.Contains($name) -and $old.Contains($ip)) { return }
+        if ($old.StartsWith($head, [StringComparison]::Ordinal)) {
+            foreach ($c in $old.Substring($head.Length, 4).ToCharArray()) { $count = $count * 256 + [int]$c }
+            $rest = $old.Substring($head.Length + 4)
+        } elseif ($old.Length -gt 25) { return }   # not a layout we know: leave it alone
+        Copy-Item $file "$file.before-acecraft" -Force
+    }
+    $count++
+    $n = -join (24, 16, 8, 0 | ForEach-Object { [char](($count -shr $_) -band 255) })
+    [IO.File]::WriteAllBytes($file, $latin.GetBytes($head + $n + $name + $ip + [char]0 + $rest))
+}
+
 if (Test-Path $exe) {
-    Write-Host 'Acecraft is already installed. This updates its desktop shortcut.'
-    Add-PlayShortcuts (Read-Address)
+    Write-Host 'Acecraft is already installed. This updates its shortcuts and the server list in the game.'
+    while (Get-Process javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir\*" }) { Read-Host 'Close the game first, then press Enter' | Out-Null }
+    $address = Read-Address
+    Add-PlayShortcuts $address
+    Add-ServerToList "$dir\instances\Acecraft\.minecraft" $address
     Write-Host 'Done. Double-click Acecraft on your desktop to play.' -ForegroundColor Green
     Start-Sleep 6
     exit 0
@@ -93,6 +121,7 @@ try {
 
     # Makes the Launch button join the server too, so the very first launch already does.
     if ($address) { Add-Content "$inst\instance.cfg" "JoinServerOnLaunch=true`r`nJoinServerOnLaunchAddress=$address" -Encoding ASCII }
+    Add-ServerToList "$inst\.minecraft" $address
 
     Write-Host '  3 of 3  Making shortcuts...'
     # prismlauncher.exe is copied last, so a half-finished install is never taken for a finished one.

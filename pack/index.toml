@@ -17,7 +17,7 @@ preserve = true
 
 [[files]]
 file = "config/simplebackups/common.toml"
-hash = "872dc9b5b30fc354db3f72715444186282bbe994d2a4041fafb364a816abdf7b"
+hash = "ce6f7ffe636f1c071ad344e0f6e884262505af8028e4b31df23195e9558289e6"
 preserve = true
 
 [[files]]

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Puts a torch down where monsters could spawn, as the player walks. Off at every start of the game; a key turns it on.
+ * Puts a torch down where monsters could spawn, as the player walks. Off at every start of the game unless the player chose otherwise; a key turns it on.
  * Only uses torches in the hand, the other hand or the hotbar, only on ground the player could click, and never opens or changes a block.
  */
 public final class AutoTorch {
@@ -34,18 +34,19 @@ public final class AutoTorch {
     public static void toggle() {
         on = !on; told = false; wait = 0; TRIED.clear();
         LocalPlayer p = Minecraft.getInstance().player;
-        if (p != null) p.sendOverlayMessage(Component.literal(on ? "Auto torch: on. It uses the torches in your hotbar" : "Auto torch: off").withColor(on ? 0xFFD21F : 0xFFFFFF));
+        if (p != null) p.sendOverlayMessage(Component.literal(on ? "Auto torch: on. It uses the torches in your " + (Settings.TORCH_FROM.get() == Settings.From.HELD ? "hand" : "hotbar") : "Auto torch: off").withColor(on ? 0xFFD21F : 0xFFFFFF));
     }
 
     static void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
-        if (p == null || mc.level == null) { on = false; return; }   // left the world
+        if (p == null || mc.level == null) { on = Settings.TORCH_START.get(); told = false; return; }   // not in a world
         time++;
         if (!on || wait-- > 0) return;
         wait = 1;
         if (!p.isAlive() || p.isSpectator() || !p.mayBuild() || p.isUsingItem() || p.isSleeping() || mc.gui.screen() != null) return;
         int slot = torches(p);
         if (slot == -1) {
+            if (Settings.TORCH_FROM.get() == Settings.From.HELD) return;   // simply not holding any now
             if (!told) { p.sendOverlayMessage(Component.literal("Auto torch: no torches in your hotbar").withColor(0xFF6A5A)); told = true; }
             return;
         }
@@ -71,7 +72,7 @@ public final class AutoTorch {
     private static int torches(LocalPlayer p) {
         if (p.getOffhandItem().is(Items.TORCH)) return -2;
         if (p.getMainHandItem().is(Items.TORCH)) return p.getInventory().getSelectedSlot();
-        for (int i = 0; i < 9; i++) if (p.getInventory().getItem(i).is(Items.TORCH)) return i;
+        if (Settings.TORCH_FROM.get() == Settings.From.HOTBAR) for (int i = 0; i < 9; i++) if (p.getInventory().getItem(i).is(Items.TORCH)) return i;
         return -1;
     }
 
@@ -83,7 +84,7 @@ public final class AutoTorch {
         for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-REACH, -3, -REACH), feet.offset(REACH, 2, REACH))) {
             Vec3 top = new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             double dist = eye.distanceToSqr(top);
-            if (dist >= bestDist || !free(level, pos) || !MobLight.spot(level, pos) || MobLight.danger(level, pos) == MobLight.SAFE || !MobLight.monstersHere(level, pos) || TRIED.containsKey(pos)) continue;
+            if (dist >= bestDist || !free(level, pos) || !MobLight.spot(level, pos) || MobLight.danger(level, pos) < (Settings.TORCH_WHERE.get() == Settings.Where.NOW ? MobLight.NOW : MobLight.NIGHT) || !MobLight.monstersHere(level, pos) || TRIED.containsKey(pos)) continue;
             BlockPos ground = pos.below();
             BlockHitResult seen = level.clip(new ClipContext(eye, top.subtract(0, 0.01, 0), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
             if (seen.getType() != HitResult.Type.BLOCK || !seen.getBlockPos().equals(ground) || seen.getDirection() != Direction.UP) continue;

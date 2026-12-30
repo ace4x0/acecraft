@@ -3,8 +3,8 @@ loaderVersion="*"
 license="MIT"
 [[mods]]
 modId="acecraft_client"
-version="1.4.0"
+version="1.5.0"
 displayName="Acecraft client settings"
-description="Readable text around the minimap and on the full screen map, and Auto Refill settings (each set once), one map however you join, F7 shows where mobs can spawn, F8 places torches for you, and /snap: post a picture of your view on the server's web page."
+description="Readable text around the minimap and on the full screen map, and Auto Refill settings (each set once), one map however you join, F7 shows where mobs can spawn, F8 places torches for you, F9 sets both the way you like, and /snap: post a picture of your view on the server's web page."
 [[mixins]]
 config="acecraft_client.mixins.json"

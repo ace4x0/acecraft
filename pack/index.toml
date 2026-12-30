@@ -22,7 +22,7 @@ preserve = true
 
 [[files]]
 file = "mods/acecraft-client-tweaks.pw.toml"
-hash = "a6e691989b68803ddf8eec7bb5d93551656c82c4bc0ac08f96ea87ac09dff895"
+hash = "6eed613bf68272d86d1c4d0d7c60086a97599afe654751a49f4b1f0d15de5beb"
 metafile = true
 
 [[files]]

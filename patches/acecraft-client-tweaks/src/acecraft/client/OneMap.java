@@ -11,10 +11,11 @@ import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 
 /**
- * One in-game map per player. The desktop shortcut joins by address, which Minecraft calls "Minecraft Server"; the entry in the server
- * list is called "Acecraft". JourneyMap and Distant Horizons keep their files per name, so people got two half maps of the same world.
- * Before JourneyMap starts, this merges the two halves and gives the shortcut's entry the name Acecraft too. Runs at every start of the
- * game and does nothing when all is well. The old halves stay in journeymap/before-merge for 30 days.
+ * One in-game map per player. JourneyMap and Distant Horizons keep their files per server NAME, and one server can have several names:
+ * the desktop shortcut joins by address, which Minecraft calls "Minecraft Server"; the server list says "Acecraft", or whatever the player
+ * typed. So people got two half maps of the same world. Before JourneyMap starts, this finds the halves by our world's id, makes them one,
+ * and gives every entry for our server the name Acecraft. Runs at every start of the game and does nothing when all is well.
+ * The old halves stay in journeymap/before-merge for 30 days.
  */
 final class OneMap {
     private static final String NAME = "Acecraft", OTHER = "Minecraft Server";
@@ -28,25 +29,40 @@ final class OneMap {
         if (!Files.exists(servers)) return;
         byte[] data = Files.readAllBytes(servers);
         List<Entry> all = entries(data);
-        String home = null;
-        for (Entry e : all) if (NAME.equals(e.name) && e.ip != null) { home = area(e.ip); break; }
-        if (home == null) return;   // not in this player's server list: nothing to split
-        mergeMaps(maps, keep);
-        mergeFar(game.resolve("Distant_Horizons_server_data"));
-        rename(servers, data, all, home);
+        List<String> found = new ArrayList<>();   // the names our world has a map under, as JourneyMap writes them
+        if (Files.isDirectory(maps)) try (Stream<Path> s = Files.list(maps)) {
+            for (Path p : s.sorted().toList()) { String n = p.getFileName().toString(); if (n.endsWith(WORLD)) found.add(n.substring(0, n.length() - WORLD.length())); }
+        }
+        // our server's addresses: the Acecraft entry, and any name of the player's own that has a map of our world and only one address
+        Set<String> homes = new HashSet<>(); boolean listed = false;
+        for (Entry e : all) if (e.ip != null && NAME.equalsIgnoreCase(e.name)) { homes.add(area(e.ip)); listed = true; }
+        if (!listed && found.size() < 2) return;   // one name, one map
+        for (String f : found) {
+            if (f.equals(folder(OTHER))) continue;   // Minecraft gives this name to any server
+            Set<String> at = new HashSet<>(); for (Entry e : all) if (e.ip != null && e.name != null && folder(e.name).equalsIgnoreCase(f)) at.add(area(e.ip));
+            if (at.size() == 1) homes.addAll(at);
+        }
+        if (homes.isEmpty()) return;
+        Set<String> ours = new HashSet<>(), others = new HashSet<>();   // names that lead to our server; names that only lead elsewhere
+        for (Entry e : all) if (e.name != null) (e.ip != null && homes.contains(area(e.ip)) ? ours : others).add(e.name);
+        others.removeAll(ours);
+        Set<String> leave = new HashSet<>(); for (String n : others) leave.add(folder(n));
+        mergeMaps(maps, keep, found.stream().filter(f -> !f.equalsIgnoreCase(NAME) && !leave.contains(f)).toList());
+        mergeFar(game.resolve("Distant_Horizons_server_data"), others);
+        rename(servers, data, all, homes);
     }
+    static String folder(String name) { return name.replaceAll("\\W+", "~"); }
 
     // ---- the map (JourneyMap) ----
-    static void mergeMaps(Path maps, Path keep) throws Exception {
-        Path a = maps.resolve(NAME + WORLD), b = maps.resolve(OTHER.replace(" ", "~") + WORLD);
-        Path half = maps.resolveSibling("acecraft-merging"), ready = maps.resolveSibling("acecraft-merged");   // half = being made, ready = complete
+    static void mergeMaps(Path maps, Path keep, List<String> names) throws Exception {
+        Path a = maps.resolve(NAME + WORLD), ready = maps.resolveSibling("acecraft-merged"), left = maps.resolveSibling("acecraft-left");
+        if (Files.isDirectory(left)) merge(a, left, keep);
+        if (Files.isDirectory(ready)) { move(ready, left); merge(a, left, keep); }   // the last start stopped in the middle: nothing in it may get lost
+        for (String n : names) merge(a, maps.resolve(n + WORLD), keep);
+    }
+    private static void merge(Path a, Path b, Path keep) throws Exception {
+        Path data = a.getParent().getParent(), half = data.resolve("acecraft-merging"), ready = data.resolve("acecraft-merged");   // half = being made, ready = complete
         delete(half);
-        if (Files.isDirectory(ready)) {   // the last start stopped in the middle
-            if (!Files.isDirectory(a)) move(ready, a);
-            else if (Files.isDirectory(b)) delete(ready);   // both halves are still there: start over
-            else move(ready, b);   // played without the merged map since then: merge that too
-        }
-        if (!Files.isDirectory(b)) return;
         if (!Files.isDirectory(a)) { move(b, a); say("your map has the name " + NAME + " now"); return; }
         copy(a, half);
         for (Path from : files(b)) {
@@ -96,9 +112,15 @@ final class OneMap {
     }
 
     // ---- far land (Distant Horizons): only a copy of what the server has, so the bigger one stays and the server fills in the rest ----
-    static void mergeFar(Path dir) throws Exception {
-        Path a = dir.resolve(NAME), b = dir.resolve(OTHER.replace(" ", "+")); if (!Files.isDirectory(b)) return;
+    static void mergeFar(Path dir, Set<String> others) throws Exception {
+        if (!Files.isDirectory(dir)) return;
+        Set<String> leave = new HashSet<>(); for (String n : others) leave.add(n.replace(' ', '+'));
+        List<Path> all; try (Stream<Path> s = Files.list(dir)) { all = s.filter(Files::isDirectory).toList(); }
+        for (Path b : all) { String n = b.getFileName().toString(); if (!n.equalsIgnoreCase(NAME) && !leave.contains(n)) far(dir.resolve(NAME), b); }
+    }
+    private static void far(Path a, Path b) throws Exception {
         List<Path> ours; try (Stream<Path> s = Files.list(b)) { ours = s.filter(p -> p.getFileName().toString().startsWith(FAR)).toList(); }
+        if (ours.isEmpty()) return;
         for (Path from : ours) {
             Path to = a.resolve(from.getFileName().toString());
             if (Files.exists(to)) { if (size(to) >= size(from)) { delete(from); continue; } delete(to); }
@@ -109,12 +131,12 @@ final class OneMap {
     }
 
     // ---- servers.dat ----
-    static void rename(Path file, byte[] d, List<Entry> all, String home) throws IOException {
+    static void rename(Path file, byte[] d, List<Entry> all, Set<String> homes) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(); int at = 0; byte[] n = NAME.getBytes(StandardCharsets.UTF_8);
-        for (Entry e : all) if (OTHER.equals(e.name) && e.ip != null && area(e.ip).equals(home)) { o.write(d, at, e.at - at); o.write(0); o.write(n.length); o.write(n); at = e.end; }
+        for (Entry e : all) if (e.name != null && !NAME.equals(e.name) && e.ip != null && homes.contains(area(e.ip))) { o.write(d, at, e.at - at); o.write(0); o.write(n.length); o.write(n); at = e.end; }
         if (at == 0) return;
         o.write(d, at, d.length - at); Path tmp = file.resolveSibling("servers.dat.acecraft-tmp"); Files.write(tmp, o.toByteArray()); move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-        say("the shortcut's server entry is called " + NAME + " now");
+        say("every entry for our server is called " + NAME + " now");
     }
     // "a.example.com:25565" -> "example.com"; a numeric address stays whole
     static String area(String ip) {

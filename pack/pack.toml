@@ -1,12 +1,12 @@
 name = "Acecraft"
 author = "ace4x0"
-version = "0.1.7"
+version = "0.1.8"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "cc4cf341e0426300ea0d6d779e25ed166803bae36b3bcd91eb42cbfc2f8250ae"
+hash = "654bef6783f3c93a9e20fd7aa6f136fbbac93bebafa6705d80f5a14e047ddcea"
 
 [versions]
 minecraft = "26.4.1"

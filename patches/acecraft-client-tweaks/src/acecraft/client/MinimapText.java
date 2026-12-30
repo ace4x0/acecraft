@@ -40,6 +40,8 @@ public class MinimapText implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {
         try { apply(FMLPaths.GAMEDIR.get()); }
         catch (Throwable t) { System.out.println("[Acecraft] Could not set the minimap text size: " + t); }
+        try { OneMap.run(FMLPaths.GAMEDIR.get()); }
+        catch (Throwable t) { System.out.println("[Acecraft] Could not check the map folders: " + t); }
     }
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String target, String mixin) { return true; }

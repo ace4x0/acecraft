@@ -19,7 +19,7 @@ public final class SettingsScreen extends OptionsSubScreen {
         list.addHeader(Component.translatable("acecraft_client.settings.look"));
         list.addSmall(Settings.REACH, Settings.SIZE, Settings.LINES, Settings.NOW_COLOR, Settings.NIGHT_COLOR, Settings.SAFE_COLOR);
         list.addHeader(Component.translatable("acecraft_client.settings.torch"));
-        list.addSmall(Settings.TORCH_WHERE, Settings.TORCH_FROM, Settings.TORCH_START);
+        list.addSmall(Settings.TORCH_WHERE, Settings.TORCH_GAP, Settings.TORCH_FROM, Settings.TORCH_START);
     }
 
     @Override

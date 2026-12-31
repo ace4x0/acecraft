@@ -1,8 +1,8 @@
 name = "Acecraft client settings"
-filename = "acecraft-client-tweaks-1.8.1.jar"
+filename = "acecraft-client-tweaks-1.9.0.jar"
 side = "client"
 
 [download]
-url = "https://github.com/ace4x0/acecraft/releases/download/v0.1.15/acecraft-client-tweaks-1.8.1.jar"
+url = "https://github.com/ace4x0/acecraft/releases/download/v0.1.16/acecraft-client-tweaks-1.9.0.jar"
 hash-format = "sha256"
-hash = "439ad32ace0aa4fa526ea49b2cc2553a62da2781990fa563c045e6b3a8e579c3"
+hash = "5b396b11ce036df78c5f9bd27cdce5342f7cfffcea2f1894b051c94ff39f985e"

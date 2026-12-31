@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class ShaderWait {
     private static final long GAP = 16_000_000L, FIRST = 300_000_000L;
-    private static boolean building, drawing, broken, joining; private static long last, started, stepAt, waiting; private static double slide; private static float shown, seen, waitAt; private static String text;
+    private static boolean building, drawing, broken, joining; private static long gap = GAP, last, started, stepAt, waiting; private static double slide; private static float shown, seen, waitAt; private static String text;
     /** When each step began, in ms, this time and the last time; the last number is the end. */
     private static final IntArrayList NOW = new IntArrayList(); private static int[] before = {};
 
@@ -37,6 +37,7 @@ public final class ShaderWait {
     /** At the main menu: Java reads the big parts of Iris the first time they are used, half a second that would stop the picture later. */
     private static void ready() {
         if (!net.neoforged.fml.ModList.get().isLoaded("iris")) return;
+        ShaderStore.open();
         for (String c : new String[] { "pipeline.transform.TransformPatcher", "pipeline.transform.vulkan.VulkanShaderPatcher", "pipeline.transform.WorldShaderTransformer", "pipeline.transform.LayoutTransformer", "parsing.IrisFunctions" })
             try { Class.forName("net.irisshaders.iris." + c, true, ShaderWait.class.getClassLoader()); } catch (ClassNotFoundException e) { /* another version of Iris */ }
     }
@@ -65,6 +66,7 @@ public final class ShaderWait {
     public static void end() {
         if (!building) return;
         building = false;
+        System.out.println("[Acecraft] Shaders ready in " + ms(System.nanoTime() - started) + " ms (" + ShaderStore.counts() + ")");
         if (Minecraft.getInstance().gui.screen() instanceof Note) Minecraft.getInstance().gui.setScreen(null);
         if (NOW.size() < 20) return;
         NOW.add(ms(System.nanoTime() - started));   // so that the next bar runs evenly
@@ -100,7 +102,7 @@ public final class ShaderWait {
         if (!building || broken || drawing || !Minecraft.getInstance().isSameThread()) return work.get();
         Future<T> f = HELPER.submit(work::get);
         while (true) {
-            try { return f.get(Math.max(100_000L, last + GAP - System.nanoTime()), TimeUnit.NANOSECONDS); }
+            try { return f.get(Math.max(100_000L, last + gap - System.nanoTime()), TimeUnit.NANOSECONDS); }
             catch (TimeoutException e) { frame(); }
             catch (ExecutionException e) { return work.get(); }   // once more, right here: a real mistake in a shader then shows up the way Iris expects
             catch (InterruptedException e) { Thread.currentThread().interrupt(); try { while (!f.isDone()) Thread.onSpinWait(); return f.resultNow(); } catch (IllegalStateException x) { return work.get(); } }
@@ -113,21 +115,21 @@ public final class ShaderWait {
         if (waiting == 0) { waiting = System.nanoTime(); waitAt = shown; }
         while (!all.isDone()) {
             frame();
-            try { all.get(Math.max(100_000L, last + GAP - System.nanoTime()), TimeUnit.NANOSECONDS); } catch (TimeoutException e) { /* go on */ } catch (Exception e) { return; /* Iris reports it */ }
+            try { all.get(Math.max(100_000L, last + gap - System.nanoTime()), TimeUnit.NANOSECONDS); } catch (TimeoutException e) { /* go on */ } catch (Exception e) { return; /* Iris reports it */ }
         }
     }
 
     /** JEI is about to ask the next mod for its items. */
     public static void lists() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || building || drawing || System.nanoTime() - last < GAP || !mc.isSameThread() || !(mc.gui.screen() instanceof LevelLoadingScreen)) return;
+        if (mc == null || building || drawing || System.nanoTime() - last < gap || !mc.isSameThread() || !(mc.gui.screen() instanceof LevelLoadingScreen)) return;
         text = "acecraft_client.wait.lists"; shown = -1; frame();
     }
 
     private static void frame() {
         long now = System.nanoTime();
         Minecraft mc = Minecraft.getInstance();
-        if (broken || now - last < GAP || mc.windowSurface().isAcquired()) return;   // acquired: in the middle of a normal picture
+        if (broken || now - last < gap || mc.windowSurface().isAcquired()) return;   // acquired: in the middle of a normal picture
         if (building && shown >= 0) shown = Math.max(shown, Math.min(1, far()));
         slide += Math.min(now - last, 50_000_000L) / 1e9; drawing = true; last = now;
         try {
@@ -139,6 +141,7 @@ public final class ShaderWait {
             System.out.println("[Acecraft] No progress bar while the shaders load: " + t);
         }
         finally { drawing = false; }
+        long took = System.nanoTime() - now; gap = took < 8_000_000L ? GAP : Math.min(GAP + 3 * took, 250_000_000L);   // where a picture has to wait for the screen, fewer of them: loading comes first
     }
 
     private static void draw(ScreenEvent.Render.Pre e) {

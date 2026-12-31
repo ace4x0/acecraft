@@ -41,7 +41,7 @@ public final class Settings {
     public static final OptionInstance<Paint> NIGHT_COLOR = choice("color_night", Paint.YELLOW, Paint.values());
     public static final OptionInstance<Paint> SAFE_COLOR = choice("color_safe", Paint.GREEN, Paint.values());
     public static final OptionInstance<Where> TORCH_WHERE = choice("torch_where", Where.DARK, Where.values());
-    public static final OptionInstance<Integer> TORCH_GAP = slider("torch_gap", 6, 1, 13, "");
+    public static final OptionInstance<Integer> TORCH_GAP = slider("torch_gap", 6, 1, 10, "");
     public static final OptionInstance<From> TORCH_FROM = choice("torch_from", From.HOTBAR, From.values());
     public static final OptionInstance<Boolean> TORCH_START = yesNo("torch_start", false);
 

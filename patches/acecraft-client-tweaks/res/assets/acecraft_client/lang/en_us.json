@@ -43,7 +43,7 @@
   "acecraft_client.option.torch_where.tip": "All dark spots: also places that are only dangerous at night. Mobs now only: by day it mostly lights caves and dark rooms.",
   "acecraft_client.option.torch_gap": "Torch Spacing",
   "acecraft_client.option.torch_gap.value": "%s dark",
-  "acecraft_client.option.torch_gap.tip": "How many dark blocks there must be between the light and the next torch. Higher: fewer torches, but dark gaps smaller than this stay dark. 1: every dark spot gets a torch.",
+  "acecraft_client.option.torch_gap.tip": "How many dark blocks there must be between the light and the next torch. Higher: fewer torches. Corners and small dark places always get one, so nothing stays dark.",
   "acecraft_client.option.torch_from": "Torches From",
   "acecraft_client.option.torch_from.hotbar": "Hotbar",
   "acecraft_client.option.torch_from.held": "Hand Only",

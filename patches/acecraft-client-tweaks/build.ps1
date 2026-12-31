@@ -7,7 +7,7 @@ $libs = Get-ChildItem "$root\tools\gradle-home2\caches\modules-2\files-2.1" -Rec
 $cp = (@("$root\tools\clienttest\build\moddev\artifacts\minecraft-patched-26.4.1.7-beta.jar", (Get-ChildItem "$root\tools\gradle-home2" -Recurse -Filter 'neoforge-26.4.1.7-beta-universal.jar' | Select-Object -First 1).FullName) + $libs) -join ';'
 [IO.File]::WriteAllText("$t\cp.txt", '-cp "' + $cp.Replace('\', '/') + '"')
 [IO.File]::WriteAllLines("$t\src.txt", (Get-ChildItem $PSScriptRoot\src -Recurse -Filter *.java | ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' }))
-& "$jb\javac.exe" "@$t\cp.txt" -nowarn -proc:none -implicit:none -d "$t\o" "@$t\src.txt"; if ($LASTEXITCODE) { 'JAVAC FAILED'; exit 1 }
+& "$jb\javac.exe" "@$t\cp.txt" -nowarn -proc:none -implicit:none -sourcepath "$PSScriptRoot\stubs" -d "$t\o" "@$t\src.txt"; if ($LASTEXITCODE) { 'JAVAC FAILED'; exit 1 }
 $jar = Join-Path (Resolve-Path $Out) "acecraft-client-tweaks-$version.jar"
 & "$jb\jar.exe" --create --file $jar -C "$t\o" . -C "$PSScriptRoot\res" .; Remove-Item $t -Recurse -Force
 "built $jar, $((Get-Item $jar).Length) bytes"

@@ -29,11 +29,12 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.HandlerThread;
 
 /**
  * The cool places from the server's web page behind the loading screen, with their name, who took them and a like button.
- * The server gives each player's game a pass for that (Places.java there). The newest pictures are fetched at the main menu and kept in
- * acecraft-places, so loading never waits for the internet. Pictures not seen here yet come first, newest to oldest.
+ * The server gives each player's game a pass for that while it connects (Places.java there), so even the first join has pictures: they are fetched
+ * while the shaders are built. Later they are fetched at the main menu and kept in acecraft-places, so loading never waits for the internet. Pictures not seen here yet come first, newest to oldest.
  */
 public final class Places {
     record Pass(String url, String ticket) implements CustomPacketPayload {
@@ -58,8 +59,8 @@ public final class Places {
     private static int bx, by, bw; private static final int BH = 18;
 
     static void register(IEventBus bus) {
-        bus.addListener(RegisterPayloadHandlersEvent.class, e -> e.registrar("1").optional().playToClient(Pass.TYPE, Pass.CODEC));
-        bus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(Pass.TYPE, (p, c) -> NET.execute(() -> {
+        bus.addListener(RegisterPayloadHandlersEvent.class, e -> e.registrar("1").optional().commonToClient(Pass.TYPE, Pass.CODEC));
+        bus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(Pass.TYPE, HandlerThread.NETWORK, (p, c) -> NET.execute(() -> {
             if (safe(p.url()) == null) return;
             JsonObject o = new JsonObject(); o.addProperty("url", p.url()); o.addProperty("ticket", p.ticket());
             try { Files.createDirectories(DIR); Files.writeString(PASS, o.toString()); } catch (Exception x) { say(x); return; }
@@ -88,14 +89,14 @@ public final class Places {
         try { URI u = URI.create(url); return "https".equals(u.getScheme()) || "http".equals(u.getScheme()) && "127.0.0.1".equals(u.getHost()) ? u : null; } catch (IllegalArgumentException e) { return null; }
     }
 
+    private static HttpClient http;   // only used on the NET thread
     private static HttpResponse<byte[]> ask(String path, String body) throws Exception {
         JsonObject p = JsonParser.parseString(Files.readString(PASS)).getAsJsonObject(); String url = p.get("url").getAsString();
         if (safe(url) == null) throw new IllegalStateException("unsafe address");
-        try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build()) {
-            var q = HttpRequest.newBuilder(URI.create(url + "/api/game/" + path)).timeout(Duration.ofSeconds(20)).header("authorization", "Game " + p.get("ticket").getAsString());
-            if (body != null) q.header("content-type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
-            return http.send(q.build(), HttpResponse.BodyHandlers.ofByteArray());
-        }
+        if (http == null) http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();   // one for all, so that only the first question waits for a connection
+        var q = HttpRequest.newBuilder(URI.create(url + "/api/game/" + path)).timeout(Duration.ofSeconds(20)).header("authorization", "Game " + p.get("ticket").getAsString());
+        if (body != null) q.header("content-type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
+        return http.send(q.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
     /** The list, then the pictures that come next. */
@@ -106,13 +107,13 @@ public final class Places {
             if (r.statusCode() != 200) { say(new IllegalStateException("the page answered " + r.statusCode())); return; }
             Files.write(LIST, r.body());
             List<Shot> next = sorted(parse(), readSeen()); Set<String> keep = next.stream().limit(KEEP).map(s -> s.id).collect(Collectors.toSet());
-            boolean first = true;
+            int got = 0;
             for (Shot s : next.subList(0, Math.min(KEEP, next.size()))) {
                 Path f = DIR.resolve(s.id + ".jpg"); if (Files.exists(f)) continue;
                 var pic = ask("photo/" + s.id + ".jpg", null);
                 if (pic.statusCode() != 200 || pic.body().length > MAX_BYTES) continue;
                 Path t = DIR.resolve(s.id + ".tmp"); Files.write(t, pic.body()); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING);
-                if (first) { first = false; DISK.execute(Places::readList); }   // the newest one can be shown already
+                if (++got <= 2) DISK.execute(Places::readList);   // the first join: show the newest ones already
             }
             try (var l = Files.newDirectoryStream(DIR, "*.jpg")) { for (Path f : l) if (!keep.contains(f.getFileName().toString().replace(".jpg", ""))) Files.deleteIfExists(f); }
             DISK.execute(Places::readList);
@@ -140,8 +141,11 @@ public final class Places {
             if (all.stream().allMatch(s -> old.contains(s.id))) old.clear();   // seen them all: from the newest again
             List<Shot> l = sorted(all, old);
             later(() -> {
-                if (showing()) return;   // not under a running show
-                seen.clear(); seen.addAll(old); order = l; at = 0; round++; while (!ready.isEmpty()) ready.poll().image().close(); fill();
+                if (showing()) {   // the first join: more pictures have come since the show began. The one on the screen goes last
+                    if (l.size() <= order.size()) return;
+                    l.removeIf(s -> s.id.equals(shot.id)); l.add(shot);
+                } else { seen.clear(); seen.addAll(old); }
+                order = l; at = 0; round++; while (!ready.isEmpty()) ready.poll().image().close(); fill();
             });
         } catch (Exception x) { say(x); }
     }

@@ -42,13 +42,13 @@ public final class Places {
         static final StreamCodec<FriendlyByteBuf, Pass> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Pass::url, ByteBufCodecs.STRING_UTF8, Pass::ticket, Pass::new);
         @Override public Type<Pass> type() { return TYPE; }
     }
-    private static final class Shot { String id, title, by; int n; boolean me, sending; }
+    static final class Shot { String id, title, by; int n; boolean me, sending; }
     private record Loaded(Shot shot, NativeImage image, int w, int h) { }
 
-    private static final Path DIR = FMLPaths.GAMEDIR.get().resolve("acecraft-places"), PASS = DIR.resolve("pass.json"), LIST = DIR.resolve("list.json"), SEEN = DIR.resolve("seen.txt");
+    static final Path DIR = FMLPaths.GAMEDIR.get().resolve("acecraft-places"), PASS = DIR.resolve("pass.json"), LIST = DIR.resolve("list.json"), SEEN = DIR.resolve("seen.txt");
     private static final int KEEP = 12, MAX_BYTES = 2_000_000;
     private static final long SHOW = 7_000_000_000L, FADE = 300_000_000L;
-    private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full"), NO_HEART = Identifier.withDefaultNamespace("hud/heart/container");
+    static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full"), NO_HEART = Identifier.withDefaultNamespace("hud/heart/container");
     private static final ExecutorService NET = thread("Acecraft pictures"), DISK = thread("Acecraft picture reader");
     private static ExecutorService thread(String name) { return Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, name); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY + 1); return t; }); }
 
@@ -78,10 +78,10 @@ public final class Places {
 
     /** Work for the game's own thread. Not the game's list of tasks: it rests while the shaders are built, just when the next picture is needed. */
     private static final Queue<Runnable> TODO = new ConcurrentLinkedQueue<>();
-    private static void later(Runnable r) { TODO.add(r); }
+    static void later(Runnable r) { TODO.add(r); }
     private static void work() { for (Runnable r; (r = TODO.poll()) != null; ) r.run(); }
 
-    private static void say(Throwable x) { System.out.println("[Acecraft pictures] " + x); }
+    static void say(Throwable x) { System.out.println("[Acecraft pictures] " + x); }
 
     // ---- getting them ----
 
@@ -89,23 +89,34 @@ public final class Places {
         try { URI u = URI.create(url); return "https".equals(u.getScheme()) || "http".equals(u.getScheme()) && "127.0.0.1".equals(u.getHost()) ? u : null; } catch (IllegalArgumentException e) { return null; }
     }
 
-    private static HttpClient http;   // only used on the NET thread
-    private static HttpResponse<byte[]> ask(String path, String body) throws Exception {
+    private static HttpClient http;
+    private static synchronized HttpClient http() { if (http == null) http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build(); return http; }   // one for all, so that only the first question waits for a connection
+    static HttpResponse<byte[]> ask(String path, String body) throws Exception {
         JsonObject p = JsonParser.parseString(Files.readString(PASS)).getAsJsonObject(); String url = p.get("url").getAsString();
         if (safe(url) == null) throw new IllegalStateException("unsafe address");
-        if (http == null) http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).followRedirects(HttpClient.Redirect.NEVER).build();   // one for all, so that only the first question waits for a connection
         var q = HttpRequest.newBuilder(URI.create(url + "/api/game/" + path)).timeout(Duration.ofSeconds(20)).header("authorization", "Game " + p.get("ticket").getAsString());
         if (body != null) q.header("content-type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
-        return http.send(q.build(), HttpResponse.BodyHandlers.ofByteArray());
+        return http().send(q.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
+
+    /** Only the list, for the gallery and the frames. */
+    static void refresh() { NET.execute(() -> { try { if (list()) later(Photos::fresh); else later(Photos::noList); } catch (Exception x) { say(x); later(Photos::noList); } }); }
+
+    private static boolean list() throws Exception {
+        if (!Files.exists(PASS)) return false;
+        var r = ask("places", null);
+        if (r.statusCode() != 200) { say(new IllegalStateException("the page answered " + r.statusCode())); return false; }
+        List<Shot> l; synchronized (LIST) { Files.write(LIST, r.body()); l = parse(); }
+        later(() -> Photos.list(l, true)); return true;
+    }
+
+    /** The list from last time, until the page answers. */
+    static void old() { DISK.execute(() -> { try { if (Files.exists(LIST)) { List<Shot> l; synchronized (LIST) { l = parse(); } later(() -> Photos.list(l, false)); } } catch (Exception x) { say(x); } }); }
 
     /** The list, then the pictures that come next. */
     private static void fetch() {
         try {
-            if (!Files.exists(PASS)) return;
-            var r = ask("places", null);
-            if (r.statusCode() != 200) { say(new IllegalStateException("the page answered " + r.statusCode())); return; }
-            Files.write(LIST, r.body());
+            if (!list()) return;
             List<Shot> next = sorted(parse(), readSeen()); Set<String> keep = next.stream().limit(KEEP).map(s -> s.id).collect(Collectors.toSet());
             int got = 0;
             for (Shot s : next.subList(0, Math.min(KEEP, next.size()))) {
@@ -237,16 +248,21 @@ public final class Places {
     /** True if that was the like button. */
     static boolean click(double x, double y) {
         if (!showing() || !inside(x, y)) return false;
-        Shot s = shot; if (s.sending) return true;
-        s.sending = true; s.me = !s.me; s.n += s.me ? 1 : -1; note = ""; boolean want = s.me;
+        note = ""; like(shot, () -> { note = "Your like could not be saved. Try again."; noteAt = System.nanoTime(); });
+        return true;
+    }
+
+    /** Shows at once, and is taken back if the page does not get it. */
+    static void like(Shot s, Runnable failed) {
+        if (s.sending) return;
+        s.sending = true; s.me = !s.me; s.n += s.me ? 1 : -1; boolean want = s.me;
         JsonObject o = new JsonObject(); o.addProperty("id", s.id); o.addProperty("on", want);
         CompletableFuture.supplyAsync(() -> {
             try { var r = ask("like", o.toString()); return r.statusCode() == 200 ? JsonParser.parseString(new String(r.body(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject() : null; } catch (Exception e) { say(e); return null; }
         }, NET).thenAccept(r -> later(() -> {
             s.sending = false;
             if (r != null) { s.n = r.get("n").getAsInt(); s.me = r.get("me").getAsBoolean(); return; }
-            s.me = !want; s.n += want ? -1 : 1; note = "Your like could not be saved. Try again."; noteAt = System.nanoTime();
+            s.me = !want; s.n += want ? -1 : 1; failed.run();
         }));
-        return true;
     }
 }

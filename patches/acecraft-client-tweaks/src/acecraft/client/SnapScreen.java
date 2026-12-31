@@ -92,7 +92,8 @@ final class SnapScreen extends Screen {
         CompletableFuture.supplyAsync(() -> upload(to, t.ticket(), name)).thenAccept(error -> minecraft.execute(() -> {
             sending = false;
             if (error == null) {
-                Snap.tell("Posted \"" + name + "\". It is on the Acecraft page, under Stats, Cool places.", ChatFormatting.GREEN);
+                Places.refresh();   // a frame set to the newest photo shows it at once
+                Snap.tell("Posted \"" + name + "\". It is on the Acecraft page, under Stats, Cool places. Type /photos to see them all.", ChatFormatting.GREEN);
                 if (minecraft.gui.screen() == this) onClose();
             } else if (minecraft.gui.screen() == this) { note = error; update(); }
             else Snap.tell("\"" + name + "\" was not posted: " + error, ChatFormatting.RED);

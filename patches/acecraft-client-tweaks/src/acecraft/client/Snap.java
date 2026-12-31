@@ -62,7 +62,7 @@ public final class Snap {
         if (mc.player != null) mc.player.sendSystemMessage(Component.literal(s).withStyle(color));
     }
 
-    private static int start(String title) {
+    static int start(String title) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getConnection() == null || !mc.getConnection().hasChannel(Ask.TYPE)) { tell("/snap only works on Acecraft, after its next update.", ChatFormatting.RED); return 0; }
         if (wait >= 0) return 0;
